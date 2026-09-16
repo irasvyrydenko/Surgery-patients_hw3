@@ -1,14 +1,9 @@
-# Spring MVC Database Template
+# Surgery Patients (Database HW3)
 
-Use this repository as a starting point for a database homework. It contains one generic entity, `Item`, and a simple server-rendered CRUD flow.
-
-If you want to see a more complete reference application, use [flights-db-hw-3](https://github.com/stpavliuk/flights-db-hw-3).
-
-Use it to:
-- run the app quickly
-- inspect one complete MVC flow
-- rename `Item` to your own domain model
-- replace the schema and build your own application from the same structure
+A Spring MVC app for managing hospital patients, their surgeries, and their
+hospital stays. Built from the [Spring MVC Database
+Template](https://github.com/stpavliuk/flights-db-hw-3)-style starter, with
+the generic `Item` entity replaced by a small hospital domain.
 
 ## Stack
 
@@ -20,27 +15,37 @@ Use it to:
 - Liquibase
 - MySQL
 
+## Domain / Schema
+
+Defined in [0_schema.sql](src/main/resources/db/changelog/0_schema.sql):
+
+- **patient** — `patient_id`, first/last name, date of birth, gender, blood type
+- **surgery** — a procedure performed on a patient (`patient_id` FK, procedure
+  type, operation room, start/end time)
+- **hospital_stay** — a patient's stay on a ward (`patient_id` FK, bed/room
+  number, admission/discharge date, diagnosis, anaesthesia type)
+- **doctor** / **doctor_specialisations** — doctors and their specialisations
+- **hospital_administration** / **hospital_administration_specialisations** —
+  admin staff and their specialisations
+- **other_staff** — remaining staff (role, shift type)
+- **follow_up_appointment** — post-treatment follow-up appointments
+
+Only `patient`, `surgery`, and `hospital_stay` currently have Java
+entities/controllers/views wired up; the rest of the schema exists but isn't
+exposed through the app yet.
+
 ## Project Structure
 
 - [TemplateApplication.java](src/main/java/org/example/app/TemplateApplication.java): Spring Boot entry point
-- [IndexController.java](src/main/java/org/example/app/IndexController.java): redirects `/` to `/item`
-- [ItemController.java](src/main/java/org/example/app/item/ItemController.java): CRUD controller
-- [Item.java](src/main/java/org/example/app/item/Item.java): entity
-- [ItemRepository.java](src/main/java/org/example/app/item/ItemRepository.java): repository
-- [0_schema.sql](src/main/resources/db/changelog/0_schema.sql): minimal schema
-- [1_data.sql](src/main/resources/db/changelog/1_data.sql): small seed dataset
-- [templates/item](src/main/resources/templates/item): Thymeleaf pages
+- [IndexController.java](src/main/java/org/example/app/IndexController.java): redirects `/` to `/patient`
+- **patient** ([Patient.java](src/main/java/org/example/app/patient/Patient.java), [PatientController.java](src/main/java/org/example/app/patient/PatientController.java), [PatientRepository.java](src/main/java/org/example/app/patient/PatientRepository.java)): CRUD for patients, filtering by surgery type, and a per-patient medical summary view (total surgeries, last surgery date, total hospital stays)
+- **surgery** ([Surgery.java](src/main/java/org/example/app/surgery/Surgery.java), [SurgeryController.java](src/main/java/org/example/app/surgery/SurgeryController.java), [SurgeryRepository.java](src/main/java/org/example/app/surgery/SurgeryRepository.java)): list/create surgeries for a given patient (`/patient/{patientId}/surgery`)
+- **hospitalStay** ([HospitalStay.java](src/main/java/org/example/app/hospitalStay/HospitalStay.java), [HospitalStayController.java](src/main/java/org/example/app/hospitalStay/HospitalStayController.java), [HospitalStayRepository.java](src/main/java/org/example/app/hospitalStay/HospitalStayRepository.java)): list/create hospital stays for a given patient (`/patient/{patientId}/hospitalStay`)
+- [0_schema.sql](src/main/resources/db/changelog/0_schema.sql): full schema
+- [1_data.sql](src/main/resources/db/changelog/1_data.sql): seed dataset
+- [templates/patient](src/main/resources/templates/patient), [templates/surgery](src/main/resources/templates/surgery), [templates/hospitalStay](src/main/resources/templates/hospitalStay): Thymeleaf pages
 
 ## Local Setup
-
-Update `docker-compose.yml` with the database name you want to use:
-
-```yaml
-services:
-  database:
-    environment:
-      MYSQL_DATABASE: your_database_name
-```
 
 Start the database:
 
@@ -48,18 +53,21 @@ Start the database:
 docker compose up -d
 ```
 
-Update `src/main/resources/application.properties` with matching values:
+This brings up a MySQL container named `template-app-mysql`, exposing MySQL
+on `localhost:3307` with database `surgery-patients-hw3`, user `root`,
+password `secret` — already matching the defaults in
+`src/main/resources/application.properties`:
 
 ```properties
-spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3307/your_database_name}
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3307/surgery-patients-hw3}
 spring.datasource.username=${DB_USERNAME:root}
 spring.datasource.password=${DB_PASSWORD:secret}
 ```
 
-Or set environment variables:
+Or override with environment variables:
 
 ```bash
-export DB_URL=jdbc:mysql://localhost:3307/your_database_name
+export DB_URL=jdbc:mysql://localhost:3307/surgery-patients-hw3
 export DB_USERNAME=root
 export DB_PASSWORD=secret
 ```
@@ -76,9 +84,10 @@ Open:
 http://localhost:8080
 ```
 
-## How To Use It
+## Routes
 
-1. Rename `Item` to the first real entity in the homework domain.
-2. Replace the `item` table in Liquibase with the real schema.
-3. Expand from the existing controller, repository, and templates.
-4. Remove or adapt the sample records in `1_data.sql`.
+- `/patient` — list patients (optionally filter with `?surgeryType=`)
+- `/patient/create`, `/patient/{id}/edit` — register/edit a patient
+- `/patient/{id}/summary` — medical summary (surgery + stay counts)
+- `/patient/{patientId}/surgery`, `/patient/{patientId}/surgery/create` — surgeries for a patient
+- `/patient/{patientId}/hospitalStay`, `/patient/{patientId}/hospitalStay/create` — hospital stays for a patient

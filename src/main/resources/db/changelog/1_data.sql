@@ -1,4 +1,14 @@
-INSERT INTO item (name, description, price)
-VALUES ('Sample item', 'Rename this entity and extend the schema.', 19.99),
-       ('Another item', 'This row exists only to make the list view less empty.', 7.50),
-       ('Editable item', 'Use this record to verify create, edit, and delete flows.', 12.00);
+-- Inserting initial patients
+INSERT INTO patient (patient_id, first_name, last_name, date_of_birth, gender, blood_type)
+VALUES (1, 'Sarah', 'Connor', '1985-04-08', 'Female', 'O-'),
+       (2, 'Tom', 'Hardy', '1977-09-15', 'Male', 'A+'),
+       (3, 'John', 'Watson', '1996-12-01', 'Male', 'B+');
+
+-- Inserting initial doctors
+-- INSERT INTO doctor (firstName, lastName, doctorPosition)
+-- VALUES ('Gregory', 'House', 'Head of Diagnostic Medicine'),
+--        ('John', 'Watson', 'Surgeon');
+--
+-- -- Inserting initial surgeries
+-- INSERT INTO surgery (SurgeryID, ProcedureType, OperationRoom, startTime, endTime)
+-- VALUES (101, 'Appendectomy', 'Room A', '2026-04-23 10:00:00', '2026-04-23 12:00:00');
